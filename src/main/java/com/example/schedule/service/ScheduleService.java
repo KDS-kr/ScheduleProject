@@ -1,9 +1,9 @@
 package com.example.schedule.service;
-import com.example.schedule.repository.CommentRepository;
 
 import com.example.schedule.dto.*;
 import com.example.schedule.entity.Schedule;
 import com.example.schedule.repository.ScheduleRepository;
+import com.example.schedule.repository.CommentRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -21,10 +21,16 @@ public class ScheduleService {
 
     private final ScheduleRepository scheduleRepository;
     private final CommentRepository commentRepository;
+
     // Lv 1. 일정 생성
     @Transactional
     public ScheduleResponseDto createSchedule(
             ScheduleRequestDto requestDto) {
+
+        validateTitle(requestDto.getTitle());
+        validateContent(requestDto.getContent());
+        validateAuthor(requestDto.getAuthor());
+        validatePassword(requestDto.getPassword());
 
         Schedule schedule = new Schedule(
                 requestDto.getTitle(),
@@ -81,6 +87,10 @@ public class ScheduleService {
             Long id,
             ScheduleUpdateRequestDto requestDto) {
 
+        validateTitle(requestDto.getTitle());
+        validateAuthor(requestDto.getAuthor());
+        validatePassword(requestDto.getPassword());
+
         Schedule schedule = findSchedule(id);
 
         checkPassword(schedule, requestDto.getPassword());
@@ -101,7 +111,10 @@ public class ScheduleService {
             Long id,
             ScheduleDeleteRequestDto requestDto) {
 
-        Schedule schedule = scheduleRepository.findByIdForUpdate(id)
+        validatePassword(requestDto.getPassword());
+
+        Schedule schedule = scheduleRepository
+                .findByIdForUpdate(id)
                 .orElseThrow(() ->
                         new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
@@ -136,6 +149,64 @@ public class ScheduleService {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "비밀번호가 일치하지 않습니다."
+            );
+        }
+    }
+
+    // Lv 7. 일정 제목 검증
+    private void validateTitle(String title) {
+
+        if (title == null || title.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "일정 제목은 필수 입력값입니다."
+            );
+        }
+
+        if (title.length() > 30) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "일정 제목은 30자 이하여야 합니다."
+            );
+        }
+    }
+
+    // Lv 7. 일정 내용 검증
+    private void validateContent(String content) {
+
+        if (content == null || content.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "일정 내용은 필수 입력값입니다."
+            );
+        }
+
+        if (content.length() > 200) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "일정 내용은 200자 이하여야 합니다."
+            );
+        }
+    }
+
+    // Lv 7. 작성자명 검증
+    private void validateAuthor(String author) {
+
+        if (author == null || author.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "작성자명은 필수 입력값입니다."
+            );
+        }
+    }
+
+    // Lv 7. 비밀번호 검증
+    private void validatePassword(String password) {
+
+        if (password == null || password.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "비밀번호는 필수 입력값입니다."
             );
         }
     }

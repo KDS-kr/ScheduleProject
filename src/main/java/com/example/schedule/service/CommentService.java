@@ -26,6 +26,9 @@ public class CommentService {
             Long scheduleId,
             CommentRequestDto requestDto) {
 
+        // Lv 7. 입력값 검증
+        validateComment(requestDto);
+
         // 일정 존재 여부 확인
         scheduleRepository.findByIdForUpdate(scheduleId)
                 .orElseThrow(() ->
@@ -54,5 +57,41 @@ public class CommentService {
                 commentRepository.saveAndFlush(comment);
 
         return new CommentResponseDto(savedComment);
+    }
+
+    // Lv 7. 댓글 입력값 검증
+    private void validateComment(CommentRequestDto requestDto) {
+
+        String content = requestDto.getContent();
+        String author = requestDto.getAuthor();
+        String password = requestDto.getPassword();
+
+        if (content == null || content.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "댓글 내용은 필수 입력값입니다."
+            );
+        }
+
+        if (content.length() > 100) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "댓글 내용은 100자 이하여야 합니다."
+            );
+        }
+
+        if (author == null || author.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "작성자명은 필수 입력값입니다."
+            );
+        }
+
+        if (password == null || password.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "비밀번호는 필수 입력값입니다."
+            );
+        }
     }
 }
