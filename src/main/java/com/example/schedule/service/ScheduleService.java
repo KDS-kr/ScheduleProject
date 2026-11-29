@@ -59,13 +59,20 @@ public class ScheduleService {
                 .toList();
     }
 
-    // Lv 2. 선택 일정 조회
+    // Lv 2, Lv 6. 선택 일정 및 댓글 조회
     @Transactional(readOnly = true)
     public ScheduleResponseDto getSchedule(Long id) {
 
         Schedule schedule = findSchedule(id);
 
-        return new ScheduleResponseDto(schedule);
+        List<CommentResponseDto> comments =
+                commentRepository
+                        .findByScheduleIdOrderByCreatedAtAsc(id)
+                        .stream()
+                        .map(CommentResponseDto::new)
+                        .toList();
+
+        return new ScheduleResponseDto(schedule, comments);
     }
 
     // Lv 3. 일정 수정
