@@ -1,4 +1,5 @@
 package com.example.schedule.service;
+import com.example.schedule.repository.CommentRepository;
 
 import com.example.schedule.dto.*;
 import com.example.schedule.entity.Schedule;
@@ -19,7 +20,7 @@ import java.util.Objects;
 public class ScheduleService {
 
     private final ScheduleRepository scheduleRepository;
-
+    private final CommentRepository commentRepository;
     // Lv 1. 일정 생성
     @Transactional
     public ScheduleResponseDto createSchedule(
@@ -93,9 +94,16 @@ public class ScheduleService {
             Long id,
             ScheduleDeleteRequestDto requestDto) {
 
-        Schedule schedule = findSchedule(id);
+        Schedule schedule = scheduleRepository.findByIdForUpdate(id)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "존재하지 않는 일정입니다."
+                        ));
 
         checkPassword(schedule, requestDto.getPassword());
+
+        commentRepository.deleteByScheduleId(id);
 
         scheduleRepository.delete(schedule);
     }
